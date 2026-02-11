@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <title>1日振り返りダッシュボード</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #050509;
+      --bg-elevated: #11111a;
+      --bg-elevated-soft: #181824;
+      --accent: #4f9cff;
+      --accent-soft: rgba(79, 156, 255, 0.15);
+      --text: #f7f7ff;
+      --text-muted: #a0a0c0;
+      --border-subtle: #26263a;
+      --danger: #ff5c7a;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.6);
+
+      --bg-body: radial-gradient(circle at top, #202046 0, #050509 45%);
+      --bg-app: linear-gradient(145deg, #0b0b12 0, #050509 60%, #050509 100%);
+      --bg-today: radial-gradient(circle at top left, #1f2644 0, #101018 55%);
+      --bg-card: radial-gradient(circle at top left, #202036 0, #11111a 55%);
+      --bg-history-item: linear-gradient(135deg, #11111a 0, #171725 60%);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--bg-body);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 14px 10px 18px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-app);
+      border-radius: 26px;
+      padding: 18px 16px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding: 32px 16px;
+      }
+      .app {
+        padding: 22px 22px 24px;
+      }
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-pill {
+      font-size: 0.64rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--accent-soft);
+      background: rgba(6, 18, 36, 0.9);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .today {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-today);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      min-width: 120px;
+    }
+
+    .today-main {
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+
+    .today-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin: 10px 2px 6px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-label span.tag {
+      font-size: 0.62rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      padding: 12px 12px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .inputs-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .inputs-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+
+    .input-chip-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip-num {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(79, 156, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: var(--accent);
+      border: 1px solid rgba(79, 156, 255, 0.32);
+    }
+
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid var(--border-subtle);
+      background: linear-gradient(145deg, #050509 0, #101018 80%);
+      color: var(--text);
+      font-size: 0.8rem;
+      padding: 8px 9px;
+      outline: none;
+      resize: none;
+      min-height: 60px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease,
+        background 0.16s ease, transform 0.08s ease;
+    }
+
+    textarea::placeholder,
+    input::placeholder {
+      color: #5e5e84;
+    }
+
+    textarea:focus,
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(79, 156, 255, 0.4);
+      background: radial-gradient(circle at top, #11172a 0, #050509 60%);
+      transform: translateY(-0.5px);
+    }
+
+    .row-2col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .row-2col {
+        display: grid;
+        grid-template-columns: 1.1fr 1.1fr;
+      }
+    }
+
+    .hint {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      gap: 8px;
+    }
+
+    .save-btn {
+      flex: 1;
+      border-radius: var(--radius-pill);
+      border: none;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #4f9cff 0, #56f3ff 100%);
+      color: #050509;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(50, 130, 255, 0.55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.12s;
+    }
+
+    .save-btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 18px rgba(50, 130, 255, 0.4);
+    }
+
+    .save-btn[disabled] {
+      opacity: 0.5;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .chip-mini {
+      font-size: 0.64rem;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+
+    .status-bar {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      min-height: 1.1em;
+    }
+
+    .status-ok {
+      color: #9cfaa9;
+    }
+
+    .status-error {
+      color: var(--danger);
+    }
+
+    .status-muted {
+      color: var(--text-muted);
+    }
+
+    .history-section {
+      margin-top: 18px;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .history-title {
+      font-size: 0.86rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #56f3ff;
+      box-shadow: 0 0 10px rgba(86, 243, 255, 0.8);
+    }
+
+    .history-range {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .history-empty {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding: 10px 10px 6px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .history-item {
+      background: var(--bg-history-item);
+      border-radius: var(--radius-md);
+      padding: 9px 10px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-date-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-date {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .history-weekday {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .history-tags {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .history-tag {
+      font-size: 0.64rem;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .history-block-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .history-text {
+      font-size: 0.75rem;
+      margin-top: 1px;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .pill-today {
+      border-radius: var(--radius-pill);
+      padding: 2px 8px;
+      font-size: 0.64rem;
+      background: rgba(86, 243, 255, 0.12);
+      border: 1px solid rgba(86, 243, 255, 0.6);
+      color: #c5ffff;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-toggle-btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      cursor: pointer;
+      min-width: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .theme-toggle-btn:active {
+      transform: translateY(1px);
+    }
+
+    .rating-row {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rating-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .rating-input {
+      display: flex;
+      gap: 4px;
+    }
+
+    .star-btn {
+      border: none;
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: #7777a0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .star-btn.active {
+      background: rgba(255, 215, 0, 0.16);
+      color: #ffd700;
+      box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.5);
+    }
+
+    .star-caption {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .history-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .history-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+    }
+
+    .history-stars {
+      letter-spacing: 1px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .history-btn {
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      padding: 6px 10px;
+      cursor: pointer;
+      min-width: 60px;
+      touch-action: manipulation;
+    }
+
+    .history-btn--delete {
+      border-color: rgba(255, 92, 122, 0.5);
+      color: #ff9bb0;
+    }
+
+    .history-btn:active {
+      transform: translateY(1px);
+    }
+
+    .history-header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .history-average {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .history-average span {
+      font-weight: 600;
+      color: #ffd700;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f5f5f9;
+      --bg-elevated: #ffffff;
+      --bg-elevated-soft: #f0f0ff;
+      --accent: #2a6bff;
+      --accent-soft: rgba(42, 107, 255, 0.16);
+      --text: #151521;
+      --text-muted: #5b5b72;
+      --border-subtle: #d0d0e4;
+      --danger: #d92b4f;
+      --bg-body: radial-gradient(circle at top, #f0f3ff 0, #f5f5f9 45%);
+      --bg-app: linear-gradient(145deg, #ffffff 0, #f5f5f9 60%, #f5f5f9 100%);
+      --bg-today: radial-gradient(circle at top left, #e3ebff 0, #f7f7ff 60%);
+      --bg-card: radial-gradient(circle at top left, #f0f2ff 0, #ffffff 55%);
+      --bg-history-item: linear-gradient(135deg, #f5f5ff 0, #ffffff 70%);
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <div class="title-wrap">
+        <div class="title">
+          1日振り返り
+          <span class="title-pill">Reflection</span>
+        </div>
+        <div class="subtitle">今日の行動を3分で見直すミニダッシュボード</div>
+      </div>
+      <div class="header-right">
+        <div class="today" id="todayDisplay">
+          <div class="today-main" id="todayMain"></div>
+          <div class="today-sub" id="todaySub"></div>
+        </div>
+        <button class="theme-toggle-btn" id="themeToggle" type="button">
+          <span id="themeToggleLabel">Dark</span>
+        </button>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-label">
+        今日やったこと
+        <span class="tag">3つまで</span>
+      </div>
+      <div class="card">
+        <div class="inputs-grid">
+          <div>
+            <div class="input-chip-label">
+              <span class="chip-num">1</span>
+              <span>一番大きな行動</span>
+            </div>
+            <textarea id="task1" placeholder="例）期末レポートの構成を作成した"></textarea>
+          </div>
+          <div>
+            <div class="input-chip-label">
+              <span class="chip-num">2</span>
+              <span>次に時間を使ったこと</span>
+            </div>
+            <textarea id="task2" placeholder="例）英語の音読を30分続けた"></textarea>
+          </div>
+          <div>
+            <div class="input-chip-label">
+              <span class="chip-num">3</span>
+              <span>小さな前進・雑務など</span>
+            </div>
+            <textarea id="task3" placeholder="例）明日のタスクを整理した"></textarea>
+          </div>
+        </div>
+
+        <div class="row-2col">
+          <div>
+            <div class="section-label" style="margin-top:10px;margin-bottom:4px;">
+              今日良かったこと
+            </div>
+            <textarea id="good" placeholder="例）集中が切れそうなときに、5分休憩してから戻れた"></textarea>
+          </div>
+          <div>
+            <div class="section-label" style="margin-top:10px;margin-bottom:4px;">
+              改善したいこと
+            </div>
+            <textarea id="improve" placeholder="例）寝る前のスマホ時間を20分以内にしたい"></textarea>
+          </div>
+        </div>
+
+        <div class="rating-row">
+          <div class="rating-label">今日の達成度（★1〜5）</div>
+          <div class="rating-input" id="ratingInput">
+            <button type="button" class="star-btn" data-value="1">★</button>
+            <button type="button" class="star-btn" data-value="2">★</button>
+            <button type="button" class="star-btn" data-value="3">★</button>
+            <button type="button" class="star-btn" data-value="4">★</button>
+            <button type="button" class="star-btn" data-value="5">★</button>
+          </div>
+        </div>
+        <input type="hidden" id="ratingValue" value="0" />
+        <div class="star-caption">※ 直感でOKです。「今日はどれくらいできた？」を5段階で。</div>
+        <div class="hint">※ 空欄があっても保存できます。毎日少しずつでOK。</div>
+
+        <div class="actions">
+          <button class="save-btn" id="saveBtn">
+            <span>今日の記録を保存</span>
+          </button>
+          <div class="chip-mini" id="todayStatusChip">
+            今日の記録：未保存
+          </div>
+        </div>
+        <div class="status-bar" id="statusBar"></div>
+      </div>
+    </section>
+
+    <section class="history-section">
+      <div class="history-header">
+        <div class="history-title">
+          <span class="dot"></span>
+          直近7日間の記録
+        </div>
+        <div class="history-header-right">
+          <div class="history-range">自動で新しい順に表示</div>
+          <div class="history-average">
+            平均達成度：<span id="avgRatingValue">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEYS = {
+        records: "daily_reflection_v1",
+        theme: "daily_reflection_theme_v1",
+      };
+
+      const STATUS_TYPES = {
+        OK: "ok",
+        ERROR: "error",
+        MUTED: "muted",
+      };
+
+      const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"];
+
+      const AppState = {
+        todayKey: null,
+        editingDate: null,
+      };
+
+      function formatDateKey(d) {
+        const year = d.getFullYear();
+        const month = ("0" + (d.getMonth() + 1)).slice(-2);
+        const day = ("0" + d.getDate()).slice(-2);
+        return `${year}-${month}-${day}`;
+      }
+
+      function formatDateDisplay(dateStr) {
+        const d = new Date(dateStr + "T00:00:00");
+        if (isNaN(d.getTime())) return dateStr;
+
+        const month = d.getMonth() + 1;
+        const day = d.getDate();
+        const w = WEEKDAY_NAMES[d.getDay()];
+        return {
+          main: `${month}月${day}日`,
+          weekday: `(${w})`,
+        };
+      }
+
+      function formatTodayHeader(d) {
+        const year = d.getFullYear();
+        const month = d.getMonth() + 1;
+        const day = d.getDate();
+        const w = WEEKDAY_NAMES[d.getDay()];
+        return {
+          main: `${month}月${day}日 (${w})`,
+          sub: `${year} / ${("0" + month).slice(-2)} / ${("0" + day).slice(
+            -2
+          )}`,
+        };
+      }
+
+      function loadAllRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.records);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          console.error("Failed to load records:", e);
+          return [];
+        }
+      }
+
+      function saveAllRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records));
+          return true;
+        } catch (e) {
+          console.error("Failed to save records:", e);
+          return false;
+        }
+      }
+
+      function upsertRecord(newRec) {
+        const records = loadAllRecords();
+        const idx = records.findIndex((r) => r.date === newRec.date);
+        if (idx >= 0) {
+          records[idx] = newRec;
+        } else {
+          records.push(newRec);
+        }
+        records.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+        saveAllRecords(records);
+        return records;
+      }
+
+      function renderStatus(message, type) {
+        const bar = document.getElementById("statusBar");
+        bar.textContent = message || "";
+        bar.className = "status-bar";
+        if (type === STATUS_TYPES.OK) {
+          bar.classList.add("status-ok");
+        } else if (type === STATUS_TYPES.ERROR) {
+          bar.classList.add("status-error");
+        } else {
+          bar.classList.add("status-muted");
+        }
+      }
+
+      function renderTodayStatus(isSaved) {
+        const chip = document.getElementById("todayStatusChip");
+        if (!chip) return;
+        if (isSaved) {
+          chip.textContent = "今日の記録：保存済み";
+          chip.style.borderColor = "rgba(156,250,169,0.65)";
+          chip.style.background = "rgba(156,250,169,0.10)";
+          chip.style.color = "#c3ffd0";
+        } else {
+          chip.textContent = "今日の記録：未保存";
+          chip.style.borderColor = "rgba(255,255,255,0.06)";
+          chip.style.background = "rgba(255,255,255,0.04)";
+          chip.style.color = "#a0a0c0";
+        }
+      }
+
+      function getTodayRecord(records, todayKey) {
+        return records.find((r) => r.date === todayKey) || null;
+      }
+
+      function setInputsFromRecord(rec) {
+        document.getElementById("task1").value = rec?.tasks?.[0] || "";
+        document.getElementById("task2").value = rec?.tasks?.[1] || "";
+        document.getElementById("task3").value = rec?.tasks?.[2] || "";
+        document.getElementById("good").value = rec?.good || "";
+        document.getElementById("improve").value = rec?.improve || "";
+        updateRatingUI(rec && typeof rec.rating === "number" ? rec.rating : 0);
+      }
+
+      function updateRatingUI(rating) {
+        const hidden = document.getElementById("ratingValue");
+        if (hidden) {
+          hidden.value = rating || 0;
+        }
+        const stars = document.querySelectorAll(".star-btn");
+        stars.forEach((btn) => {
+          const val = Number(btn.dataset.value);
+          if (val <= rating) {
+            btn.classList.add("active");
+          } else {
+            btn.classList.remove("active");
+          }
+        });
+      }
+
+      function collectInputs(targetDate) {
+        const tasks = [
+          document.getElementById("task1").value.trim(),
+          document.getElementById("task2").value.trim(),
+          document.getElementById("task3").value.trim(),
+        ];
+        const good = document.getElementById("good").value.trim();
+        const improve = document.getElementById("improve").value.trim();
+        const rating = Number(
+          document.getElementById("ratingValue")?.value || 0
+        );
+
+        return {
+          date: targetDate,
+          tasks,
+          good,
+          improve,
+          rating,
+          savedAt: new Date().toISOString(),
+        };
+      }
+
+      function calculateAverageRating(records) {
+        const ratingValues = records
+          .map((r) => Number(r.rating) || 0)
+          .filter((v) => v > 0);
+        if (!ratingValues.length) return null;
+        const total = ratingValues.reduce((sum, val) => sum + val, 0);
+        return total / ratingValues.length;
+      }
+
+      function renderHistory(records, todayKey) {
+        const list = document.getElementById("historyList");
+        list.innerHTML = "";
+
+        if (!records.length) {
+          const empty = document.createElement("div");
+          empty.className = "history-empty";
+          empty.textContent =
+            "まだ記録がありません。今日の行動を入力して「今日の記録を保存」ボタンを押すと、ここに7日分の履歴が表示されます。";
+          list.appendChild(empty);
+          return;
+        }
+
+        const last7 = records.slice(0, 7);
+
+        const avgRating = calculateAverageRating(last7);
+        const avgEl = document.getElementById("avgRatingValue");
+        if (avgEl) {
+          if (avgRating != null) {
+            avgEl.textContent = `★${avgRating.toFixed(1)}`;
+          } else {
+            avgEl.textContent = "—";
+          }
+        }
+
+        last7.forEach((rec) => {
+          const { main, weekday } = formatDateDisplay(rec.date);
+          const isToday = rec.date === todayKey;
+
+          const item = document.createElement("article");
+          item.className = "history-item fade-in";
+
+          const topRow = document.createElement("div");
+          topRow.className = "history-date-row";
+
+          const dateWrap = document.createElement("div");
+          dateWrap.style.display = "flex";
+          dateWrap.style.alignItems = "baseline";
+          dateWrap.style.gap = "4px";
+
+          const dateEl = document.createElement("div");
+          dateEl.className = "history-date";
+          dateEl.textContent = main;
+
+          const wEl = document.createElement("div");
+          wEl.className = "history-weekday";
+          wEl.textContent = weekday;
+
+          dateWrap.appendChild(dateEl);
+          dateWrap.appendChild(wEl);
+
+          const tagsWrap = document.createElement("div");
+          tagsWrap.className = "history-tags";
+
+          if (isToday) {
+            const todayPill = document.createElement("span");
+            todayPill.className = "pill-today";
+            todayPill.textContent = "Today";
+            tagsWrap.appendChild(todayPill);
+          }
+
+          if (rec.good) {
+            const tagG = document.createElement("span");
+            tagG.className = "history-tag";
+            tagG.textContent = "◎ 良かったことあり";
+            tagsWrap.appendChild(tagG);
+          }
+          if (rec.improve) {
+            const tagI = document.createElement("span");
+            tagI.className = "history-tag";
+            tagI.textContent = "△ 改善点あり";
+            tagsWrap.appendChild(tagI);
+          }
+
+          topRow.appendChild(dateWrap);
+          topRow.appendChild(tagsWrap);
+          item.appendChild(topRow);
+
+          const metaRow = document.createElement("div");
+          metaRow.className = "history-meta-row";
+
+          const ratingWrap = document.createElement("div");
+          ratingWrap.className = "history-rating";
+          const ratingLabel = document.createElement("span");
+          ratingLabel.textContent = "達成度";
+          const starsEl = document.createElement("span");
+          starsEl.className = "history-stars";
+          const ratingVal = Number(rec.rating) || 0;
+          const fullStars = ratingVal > 0 ? "★".repeat(ratingVal) : "";
+          const emptyStars =
+            ratingVal > 0 ? "☆".repeat(5 - ratingVal) : "—";
+          starsEl.textContent =
+            ratingVal > 0 ? fullStars + emptyStars : emptyStars;
+          ratingWrap.appendChild(ratingLabel);
+          ratingWrap.appendChild(starsEl);
+
+          const actionsWrap = document.createElement("div");
+          actionsWrap.className = "history-actions";
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "history-btn";
+          editBtn.textContent = "編集";
+          editBtn.addEventListener("click", () => handleEdit(rec.date));
+          const deleteBtn = document.createElement("button");
+          deleteBtn.type = "button";
+          deleteBtn.className = "history-btn history-btn--delete";
+          deleteBtn.textContent = "削除";
+          deleteBtn.addEventListener("click", () => handleDelete(rec.date));
+          actionsWrap.appendChild(editBtn);
+          actionsWrap.appendChild(deleteBtn);
+
+          metaRow.appendChild(ratingWrap);
+          metaRow.appendChild(actionsWrap);
+          item.appendChild(metaRow);
+
+          const nonEmptyTasks = (rec.tasks || []).filter((t) => t && t.trim());
+          if (nonEmptyTasks.length) {
+            const label = document.createElement("div");
+            label.className = "history-block-label";
+            label.textContent = "今日やったこと";
+            const text = document.createElement("div");
+            text.className = "history-text";
+            text.textContent = nonEmptyTasks.map((t, i) => `・${t}`).join("\n");
+            item.appendChild(label);
+            item.appendChild(text);
+          }
+
+          if (rec.good) {
+            const label = document.createElement("div");
+            label.className = "history-block-label";
+            label.textContent = "良かったこと";
+            const text = document.createElement("div");
+            text.className = "history-text";
+            text.textContent = rec.good;
+            item.appendChild(label);
+            item.appendChild(text);
+          }
+
+          if (rec.improve) {
+            const label = document.createElement("div");
+            label.className = "history-block-label";
+            label.textContent = "改善したいこと";
+            const text = document.createElement("div");
+            text.className = "history-text";
+            text.textContent = rec.improve;
+            item.appendChild(label);
+            item.appendChild(text);
+          }
+
+          list.appendChild(item);
+        });
+      }
+
+      function handleEdit(dateKey) {
+        const allRecords = loadAllRecords();
+        const target = allRecords.find((r) => r.date === dateKey);
+        if (!target) return;
+        AppState.editingDate = dateKey;
+        setInputsFromRecord(target);
+        renderStatus(
+          `${dateKey} の記録を編集中です。保存すると上書きされます。`,
+          STATUS_TYPES.MUTED
+        );
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function handleDelete(dateKey) {
+        if (!confirm("この日の記録を削除しますか？")) return;
+        const records = loadAllRecords().filter((r) => r.date !== dateKey);
+        saveAllRecords(records);
+        const todayKey = formatDateKey(new Date());
+        renderHistory(records, todayKey);
+        if (dateKey === todayKey) {
+          renderTodayStatus(false);
+        }
+        if (AppState.editingDate === dateKey) {
+          AppState.editingDate = null;
+          const todayRec = getTodayRecord(records, todayKey);
+          if (todayRec) {
+            setInputsFromRecord(todayRec);
+          } else {
+            setInputsFromRecord({
+              tasks: ["", "", ""],
+              good: "",
+              improve: "",
+              rating: 0,
+            });
+          }
+        }
+        renderStatus("記録を削除しました。", STATUS_TYPES.OK);
+      }
+
+      function applyTheme(theme) {
+        const t = theme === "light" ? "light" : "dark";
+        document.body.setAttribute("data-theme", t);
+        const label = document.getElementById("themeToggleLabel");
+        if (label) {
+          label.textContent = t === "dark" ? "Dark" : "Light";
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.theme, t);
+        } catch (e) {
+          console.error("Failed to save theme:", e);
+        }
+      }
+
+      function init() {
+        const now = new Date();
+        const todayKey = formatDateKey(now);
+        AppState.todayKey = todayKey;
+
+        const todayHeader = formatTodayHeader(now);
+        document.getElementById("todayMain").textContent = todayHeader.main;
+        document.getElementById("todaySub").textContent = todayHeader.sub;
+
+        const savedTheme =
+          localStorage.getItem(STORAGE_KEYS.theme) || "dark";
+        applyTheme(savedTheme);
+
+        const starButtons = document.querySelectorAll(".star-btn");
+        starButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const value = Number(btn.dataset.value) || 0;
+            updateRatingUI(value);
+          });
+        });
+
+        const themeToggle = document.getElementById("themeToggle");
+        if (themeToggle) {
+          themeToggle.addEventListener("click", () => {
+            const current = document.body.getAttribute("data-theme") || "dark";
+            const next = current === "dark" ? "light" : "dark";
+            applyTheme(next);
+          });
+        }
+
+        const allRecords = loadAllRecords();
+        const todayRec = getTodayRecord(allRecords, todayKey);
+        if (todayRec) {
+          setInputsFromRecord(todayRec);
+          renderTodayStatus(true);
+          renderStatus(
+            "前回の「今日の記録」を読み込みました。",
+            STATUS_TYPES.OK
+          );
+        } else {
+          renderTodayStatus(false);
+          renderStatus(
+            "今日の振り返りを書いてみましょう。",
+            STATUS_TYPES.MUTED
+          );
+        }
+
+        if (!todayRec) {
+          updateRatingUI(0);
+        }
+
+        renderHistory(allRecords, todayKey);
+
+        document.getElementById("saveBtn").addEventListener("click", () => {
+          const btn = document.getElementById("saveBtn");
+          btn.disabled = true;
+          const targetDate = AppState.editingDate || todayKey;
+          const data = collectInputs(targetDate);
+
+          const hasContent =
+            data.tasks.some((t) => t) || data.good || data.improve;
+
+          if (!hasContent) {
+            renderStatus(
+              "何か1つでも入力すると保存できます。（一言でもOKです）",
+              STATUS_TYPES.ERROR
+            );
+            btn.disabled = false;
+            return;
+          }
+
+          const updatedRecords = upsertRecord(data);
+          renderHistory(updatedRecords, todayKey);
+          if (targetDate === todayKey) {
+            renderTodayStatus(true);
+          }
+          renderStatus(
+            "記録を保存しました。おつかれさまでした。",
+            STATUS_TYPES.OK
+          );
+          setTimeout(() => {
+            btn.disabled = false;
+          }, 350);
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
